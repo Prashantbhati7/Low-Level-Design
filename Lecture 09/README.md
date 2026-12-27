@@ -190,3 +190,125 @@ Disadvantages
 - Different subclasses need different creation strategies.
 - You want to extend the system without modifying existing factories.
 - Different implementations need a common creation workflow.
+
+
+## Abstract Factory 
+Creates a family of related products through a common factory interface.
+
+ex: You're building a cross-platform GUI application that supports:
+- Windows
+- macOS
+Each operating system has its own family of UI components:
+Windows	                        macOS
+Windows Button	                Mac Button
+Windows Checkbox	            Mac Checkbox
+Windows Textbox             	Mac Textbox
+
+define product interfaces
+```
+class Button {
+public:
+    virtual void render() = 0;
+    virtual ~Button() = default;
+};
+
+class Checkbox {
+public:
+    virtual void render() = 0;
+    virtual ~Checkbox() = default;
+};
+```
+
+ implement concrete products 
+
+ ```
+ class WindowsButton : public Button {
+public:
+    void render() override {
+        cout << "Windows Button\n";
+    }
+};
+
+class MacButton : public Button {
+public:
+    void render() override {
+        cout << "Mac Button\n";
+    }
+};
+
+class WindowsCheckbox : public Checkbox {
+public:
+    void render() override {
+        cout << "Windows Checkbox\n";
+    }
+};
+
+class MacCheckbox : public Checkbox {
+public:
+    void render() override {
+        cout << "Mac Checkbox\n";
+    }
+};
+```
+
+Create Abstract Factory 
+```
+class GUIFactory {
+public:
+    virtual unique_ptr<Button> createButton() = 0;
+
+    virtual unique_ptr<Checkbox> createCheckbox() = 0;
+
+    virtual ~GUIFactory() = default;
+};
+```
+
+concrete factories
+```
+class WindowsFactory : public GUIFactory {
+public:
+    unique_ptr<Button> createButton() override {
+        return make_unique<WindowsButton>();
+    }
+
+    unique_ptr<Checkbox> createCheckbox() override {
+        return make_unique<WindowsCheckbox>();
+    }
+};
+
+class MacFactory : public GUIFactory {
+public:
+    unique_ptr<Button> createButton() override {
+        return make_unique<MacButton>();
+    }
+
+    unique_ptr<Checkbox> createCheckbox() override {
+        return make_unique<MacCheckbox>();
+    }
+};
+```
+
+
+comparison 
+
+
+Aspect          	    Factory Method	                    Abstract Factory
+Purpose     	        Create one product	                Create families of related products
+Main abstraction	    One creation method	                Multiple creation methods
+Concrete factory	    Usually creates one product type	Creates multiple related products
+Inheritance	            Concrete creators override          Concrete factories implement product creation methods
+                        Creation method                                 
+Complexity	            Relatively simpler	                More complex
+Example	                PDF/Excel exporter	                Windows/macOS UI components
+
+
+### TradeOffs
+                                            Factory Method	                                        Abstract Factory
+Adding a new product variant	            Add a new concrete creator	                        Add a new concrete factory
+Adding a new product family/member	        Usually straightforward	Requires changing the abstract factory and all concrete factories
+Maintaining consistency between related products	    Not its primary purpose	                One of its main benefits
+Number of abstractions	                    Fewer	                                            More
+Best when	                                One product varies	                            Multiple related products vary together
+
+
+
