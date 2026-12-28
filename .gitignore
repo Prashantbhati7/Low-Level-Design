@@ -1,0 +1,8 @@
+# Ignore everything
+*
+# Except folders and C++ source/header files
+!*/
+!*.cpp
+!*.hpp
+!*.h
+!.gitignore
