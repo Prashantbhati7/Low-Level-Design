@@ -6,3 +6,4 @@
 !*.hpp
 !*.h
 !.gitignore
+!*.md
